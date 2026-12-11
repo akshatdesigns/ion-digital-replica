@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iON Digital Self-Assessment Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Base typography & TCS iON authentic styling */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f5f7fa;
+      color: #222222;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Custom Scrollbars for authentic CBT feel */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c1c9d2;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9aa5b1;
+    }
+
+    /* Classic TCS iON Status Shapes */
+    .ion-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      user-select: none;
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .ion-badge-sm {
+      width: 30px;
+      height: 26px;
+      font-size: 12px;
+    }
+
+    /* 1. Not Visited: Light gray square */
+    .status-not-visited {
+      background-color: #e6e6e6;
+      color: #333333;
+      border: 1px solid #b8b8b8;
+      border-radius: 4px;
+    }
+
+    /* 2. Not Answered: Red/Orange polygon (flat top, angled bottom) */
+    .status-not-answered {
+      background-color: #d9534f;
+      color: #ffffff;
+      border-radius: 3px 3px 14px 14px;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+    }
+
+    /* 3. Answered: Green polygon (angled top, flat bottom) */
+    .status-answered {
+      background-color: #5cb85c;
+      color: #ffffff;
+      border-radius: 14px 14px 3px 3px;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+    }
+
+    /* 4. Marked for Review: Purple circle */
+    .status-marked {
+      background-color: #7b52ab;
+      color: #ffffff;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+    }
+
+    /* 5. Answered & Marked for Review: Purple circle with small green indicator dot */
+    .status-answered-marked {
+      background-color: #7b52ab;
+      color: #ffffff;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+    }
+    .status-answered-marked::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 11px;
+      height: 11px;
+      background-color: #4cd964;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+
+    /* Active question highlight in palette */
+    .palette-active {
+      outline: 2.5px solid #1f4e79;
+      outline-offset: 2px;
+      transform: scale(1.06);
+      z-index: 2;
+    }
+
+    /* Section tab tooltip */
+    .section-tab-wrapper {
+      position: relative;
+    }
+    .section-tooltip {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 50;
+      min-width: 210px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      padding: 10px 12px;
+      margin-top: 4px;
+      color: #1e293b;
+      font-size: 12px;
+    }
+    .section-tab-wrapper:hover .section-tooltip {
+      display: block;
+    }
+
+    /* Print styles for Result Report */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+    }
+
+    /* Draggable TCS iON Scientific Calculator */
+    #ion-calculator {
+      position: fixed;
+      top: 68px;
+      right: 24px;
+      width: 340px;
+      max-width: calc(100vw - 16px);
+      background: #e6eaee;
+      border: 2px solid #2d70b3;
+      border-radius: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      z-index: 90;
+      user-select: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .calc-header {
+      background: linear-gradient(180deg, #2d70b3 0%, #1f4e79 100%);
+      color: #ffffff;
+      padding: 7px 10px;
+      cursor: move;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 4px 4px 0 0;
+      touch-action: none;
+    }
+    .calc-lcd {
+      background: #f8fafc;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 6px 9px;
+      margin: 8px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .calc-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e9eef3 100%);
+      border: 1px solid #aeb9c6;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1e293b;
+      height: 29px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.08s ease;
+    }
+    .calc-btn:hover {
+      background: linear-gradient(180deg, #f0f7ff 0%, #dbeafe 100%);
+      border-color: #38a9eb;
+    }
+    .calc-btn:active {
+      transform: translateY(1px);
+    }
+    .calc-btn-num {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .calc-btn-op {
+      background: linear-gradient(180deg, #e0eefb 0%, #c8e0f7 100%);
+      color: #1f4e79;
+    }
+    .calc-btn-eq {
+      background: linear-gradient(180deg, #38a9eb 0%, #2d70b3 100%);
+      color: #ffffff;
+      border-color: #1f4e79;
+      font-size: 14px;
+    }
+    .calc-btn-eq:hover {
+      background: linear-gradient(180deg, #2d70b3 0%, #1f4e79 100%);
+    }
+    .calc-btn-danger {
+      background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+      color: #b91c1c;
+      border-color: #f87171;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== SCREEN 1: LANDING / TEST SETUP & LINK IMPORTER ==================== -->
+  <div id="screen-setup" class="flex-1 flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-[#1f4e79] text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-bold text-lg tracking-tight">
+            iON
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">iON Digital Self-Assessment Portal</h1>
+            <p class="text-xs text-blue-100">Computer-Based Test (CBT) Simulator &amp; Link Importer</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs bg-[#163a5c] px-3 py-1.5 rounded-md border border-blue-400/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>CBT Engine v2.4 Ready</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Setup Content -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+      <!-- Quick Demo Tests Banner -->
+      <section class="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#1f4e79] flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              Quick Demo Mock Tests
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Launch an instant full-featured TCS iON mock exam to test the interface right away.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="loadDemoTest('aptitude')" class="px-4 py-2.5 bg-[#337ab7] hover:bg-[#286090] text-white text-xs sm:text-sm font-semibold rounded-md shadow-sm transition flex items-center gap-2">
+              <span>General Aptitude &amp; Reasoning (15 Qs)</span>
+            </button>
+            <button onclick="loadDemoTest('pcm')" class="px-4 py-2.5 bg-[#1f4e79] hover:bg-[#163a5c] text-white text-xs sm:text-sm font-semibold rounded-md shadow-sm transition flex items-center gap-2">
+              <span>PCM / Engineering Mock (12 Qs)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Exam Configuration Bar -->
+      <section class="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 shadow-sm">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3">Exam Configuration</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Exam Title</label>
+            <input id="cfg-title" type="text" value="Self-Assessment Mock Test" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#337ab7]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Candidate Name</label>
+            <input id="cfg-candidate" type="text" value="John Doe" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#337ab7]" />
+          </div>
+          <div class="grid grid-cols-3 lg:grid-cols-1 gap-2 lg:contents">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Duration (Min)</label>
+              <input id="cfg-duration" type="number" min="1" max="300" value="30" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#337ab7]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2 col-span-2 lg:col-span-1">
+              <div>
+                <label class="block text-xs font-semibold text-emerald-700 mb-1">+ Marks</label>
+                <input id="cfg-pos" type="number" step="0.25" value="4" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#337ab7]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-red-700 mb-1">- Marks</label>
+                <input id="cfg-neg" type="number" step="0.25" value="1" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#337ab7]" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Importer Card with Tabs -->
+      <section class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+        <!-- Tab Headers -->
+        <div class="flex border-b border-slate-200 bg-slate-50">
+          <button id="tab-btn-url" onclick="switchSetupTab('url')" class="flex-1 sm:flex-none px-5 py-3.5 text-sm font-semibold border-b-2 border-[#1f4e79] text-[#1f4e79] bg-white transition">
+            Insert Test Link (URL)
+          </button>
+          <button id="tab-btn-paste" onclick="switchSetupTab('paste')" class="flex-1 sm:flex-none px-5 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">
+            Paste Text / JSON / CSV
+          </button>
+        </div>
+
+        <!-- Tab 1: Insert Test Link (URL) -->
+        <div id="tab-panel-url" class="p-4 sm:p-6 space-y-4">
+          <div>
+            <label for="test-url-input" class="block text-sm font-semibold text-slate-800 mb-1">
+              Paste Public JSON URL or Published Google Sheets CSV URL
+            </label>
+            <p class="text-xs text-slate-500 mb-3">
+              Supports GitHub Gist / Raw JSON links and Google Sheets published to the web as CSV (<span class="font-medium text-slate-700">File &rarr; Share &rarr; Publish to web &rarr; CSV</span>).
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="test-url-input"
+                type="url"
+                placeholder="https://raw.githubusercontent.com/.../test.json  or  https://docs.google.com/spreadsheets/.../pub?output=csv"
+                class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#337ab7]"
+              />
+              <button
+                id="btn-fetch-url"
+                onclick="fetchAndFrameFromUrl()"
+                class="px-5 py-2.5 bg-[#337ab7] hover:bg-[#286090] text-white text-sm font-semibold rounded-md shadow-sm transition whitespace-nowrap flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Fetch &amp; Frame Test</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Graceful Error / CORS Alert Box -->
+          <div id="url-error-box" class="hidden rounded-md bg-amber-50 border border-amber-300 p-4 text-xs sm:text-sm text-amber-900 space-y-1.5">
+            <div class="font-bold flex items-center gap-2 text-amber-800">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <span id="url-error-title">Unable to fetch test link</span>
+            </div>
+            <p id="url-error-msg" class="leading-relaxed"></p>
+            <div class="pt-1">
+              <button onclick="switchSetupTab('paste')" class="text-[#1f4e79] font-semibold underline hover:text-[#337ab7]">
+                Switch to "Paste Text / JSON / CSV" tab &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Template Utilities -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500 font-medium">Need a template to host your own test link?</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadSample('json')" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-md transition">
+                Download Sample JSON
+              </button>
+              <button onclick="downloadSample('csv')" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-md transition">
+                Download Sample CSV
+              </button>
+              <button onclick="copySampleTemplate()" class="px-3 py-1.5 text-xs font-semibold text-[#1f4e79] bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition">
+                Copy JSON Template
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Paste / Manual Import -->
+        <div id="tab-panel-paste" class="hidden p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <label for="paste-data-input" class="block text-sm font-semibold text-slate-800">
+                Paste Raw JSON, CSV, or Plain Text Questions (or Upload File)
+              </label>
+              <p class="text-xs text-slate-500">
+                Auto-detects JSON arrays, CSV tables, or simple text format (e.g., <code class="bg-slate-100 px-1 rounded">Q1. ... A) ... B) ... C) ... D) ... Ans: A</code>).
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="px-3 py-1.5 text-xs font-semibold text-[#1f4e79] bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md cursor-pointer transition">
+                Upload .JSON / .CSV
+                <input type="file" accept=".json,.csv,.txt" onchange="handleLocalFileUpload(event)" class="hidden" />
+              </label>
+              <button onclick="insertSamplePlainText()" class="text-xs font-semibold text-[#337ab7] hover:underline">
+                Insert Sample Plain Text
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="paste-data-input"
+            rows="9"
+            placeholder="Paste your JSON, CSV, or plain text questions here...&#10;&#10;Example Plain Text:&#10;Section: General Knowledge&#10;Q1. Which planet is known as the Red Planet?&#10;A) Venus&#10;B) Mars&#10;C) Jupiter&#10;D) Saturn&#10;Ans: B&#10;Explanation: Mars appears red due to iron oxide on its surface."
+            class="w-full p-3.5 text-xs sm:text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#337ab7]"
+          ></textarea>
+          <div id="paste-error-box" class="hidden rounded-md bg-red-50 border border-red-200 p-3 text-xs text-red-800 font-medium"></div>
+          <div class="flex justify-end">
+            <button onclick="parseAndFrameFromPaste()" class="px-6 py-2.5 bg-[#337ab7] hover:bg-[#286090] text-white text-sm font-semibold rounded-md shadow-sm transition">
+              Frame Test from Pasted Data &rarr;
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-500">
+      iON Digital Self-Assessment Portal &bull; Built for realistic Computer-Based Test (CBT) practice
+    </footer>
+  </div>
+
+  <!-- ==================== SCREEN 2: AUTHENTIC TCS iON GENERAL INSTRUCTIONS ==================== -->
+  <div id="screen-instructions" class="hidden flex-1 flex flex-col bg-white">
+    <!-- Top Header -->
+    <header class="bg-[#1f4e79] text-white px-4 py-3 flex items-center justify-between shadow">
+      <div class="font-bold text-base sm:text-lg truncate" id="inst-exam-title">Mock Examination</div>
+      <button onclick="goToSetup()" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded border border-white/25 transition">
+        &larr; Change Test
+      </button>
+    </header>
+
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <!-- Left Instructions Scroll Area -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-8 border-r border-slate-200">
+        <h2 class="text-xl font-bold text-[#1f4e79] border-b border-slate-200 pb-2 mb-4">General Instructions</h2>
+        <p class="text-sm text-slate-700 font-semibold mb-4">Please read the instructions carefully before starting the examination:</p>
+
+        <ol class="list-decimal pl-5 space-y-3 text-sm text-slate-700 leading-relaxed">
+          <li>Total duration of examination is <strong id="inst-duration" class="text-slate-900">30 minutes</strong>. Total questions: <strong id="inst-total-qs" class="text-slate-900">15</strong> across <strong id="inst-total-secs" class="text-slate-900">3</strong> section(s).</li>
+          <li>Marking Scheme: Each correct answer carries <strong id="inst-pos-marks" class="text-emerald-700">+4</strong> mark(s), and each incorrect answer carries <strong id="inst-neg-marks" class="text-red-700">-1</strong> negative mark(s).</li>
+          <li>The clock will be set at the server. The countdown timer in the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself.</li>
+          <li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
+            <div class="mt-3 mb-2 space-y-2.5 bg-slate-50 p-4 rounded-lg border border-slate-200">
+              <div class="flex items-center gap-3">
+                <span class="ion-badge ion-badge-sm status-not-visited">1</span>
+                <span>You have <strong>not visited</strong> the question yet.</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="ion-badge ion-badge-sm status-not-answered">2</span>
+                <span>You have <strong>not answered</strong> the question.</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="ion-badge ion-badge-sm status-answered">3</span>
+                <span>You have <strong>answered</strong> the question.</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="ion-badge ion-badge-sm status-marked">4</span>
+                <span>You have <strong>NOT answered</strong> the question, but have <strong>marked the question for review</strong>.</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="ion-badge ion-badge-sm status-answered-marked">5</span>
+                <span>The question(s) <strong>"Answered and Marked for Review"</strong> will be considered for evaluation.</span>
+              </div>
+            </div>
+          </li>
+          <li>To answer a question, click on the radio button next to your chosen option, then click <strong>Save &amp; Next</strong> to save your answer and move to the next question.</li>
+          <li>To deselect your chosen answer, click on the <strong>Clear Response</strong> button.</li>
+          <li>You can shuffle between sections and questions anytime during the examination as per your convenience.</li>
+        </ol>
+
+        <!-- Declaration & Begin -->
+        <div class="mt-8 pt-4 border-t border-slate-200 bg-slate-50 p-4 rounded-lg">
+          <label class="flex items-start gap-3 cursor-pointer select-none">
+            <input id="inst-checkbox" type="checkbox" onchange="toggleBeginButton()" class="mt-1 w-4 h-4 accent-[#337ab7] cursor-pointer" />
+            <span class="text-xs sm:text-sm text-slate-700">
+              I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I agree that I am ready to begin this self-assessment examination.
+            </span>
+          </label>
+          <div class="mt-4 flex justify-center sm:justify-end">
+            <button
+              id="btn-begin-exam"
+              disabled
+              onclick="startExam()"
+              class="px-7 py-2.5 bg-[#337ab7] text-white text-sm font-semibold rounded shadow-sm disabled:opacity-45 disabled:cursor-not-allowed hover:bg-[#286090] transition"
+            >
+              I am ready to begin &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Candidate Profile Panel -->
+      <aside class="hidden lg:flex w-72 bg-[#eef4f9] flex-col items-center justify-center p-6 text-center">
+        <div class="w-24 h-24 rounded-full bg-white border-2 border-[#1f4e79] flex items-center justify-center text-[#1f4e79] shadow-sm mb-3">
+          <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        </div>
+        <div class="text-base font-bold text-slate-800" id="inst-candidate-name">John Doe</div>
+        <div class="text-xs text-slate-500 mt-1">Self-Assessment Candidate</div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 3: AUTHENTIC TCS iON EXAM INTERFACE ==================== -->
+  <div id="screen-exam" class="hidden h-screen flex flex-col overflow-hidden bg-white">
+    <!-- Top Dark Navy Header Bar -->
+    <header class="bg-[#2c3e50] text-white px-3 sm:px-4 py-2 flex items-center justify-between shrink-0 border-b border-slate-700">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2 py-0.5 bg-[#337ab7] text-[11px] font-bold rounded uppercase tracking-wide shrink-0">iON CBT</span>
+        <h1 id="exam-header-title" class="text-sm sm:text-base font-semibold truncate">Mock Examination</h1>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleCalculator()" class="px-2.5 py-1 text-xs font-semibold bg-[#38a9eb] hover:bg-[#2d70b3] text-white rounded border border-blue-300/40 shadow-sm transition flex items-center gap-1.5" title="Open Scientific Calculator">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span class="hidden sm:inline">Scientific Calculator</span>
+        </button>
+        <button onclick="openQuestionPaperModal()" class="px-2.5 py-1 text-xs font-medium bg-white/10 hover:bg-white/20 rounded border border-white/20 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="hidden sm:inline">Question Paper</span>
+        </button>
+        <button onclick="openInstructionsModal()" class="px-2.5 py-1 text-xs font-medium bg-white/10 hover:bg-white/20 rounded border border-white/20 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="hidden sm:inline">Instructions</span>
+        </button>
+        <!-- Mobile Palette Drawer Toggle -->
+        <button onclick="toggleSidebar()" class="lg:hidden px-2.5 py-1 text-xs font-semibold bg-[#337ab7] hover:bg-[#286090] rounded transition">
+          Palette
+        </button>
+      </div>
+    </header>
+
+    <!-- Sub-Header: Section Tabs (Left) & Live Countdown Timer (Right) -->
+    <div class="bg-[#f5f7fa] border-b border-slate-300 px-3 sm:px-4 py-1.5 flex items-center justify-between gap-3 shrink-0">
+      <div id="section-tabs-container" class="flex items-center gap-1.5 overflow-x-auto py-0.5">
+        <!-- Dynamically populated section tabs -->
+      </div>
+      <div class="flex items-center gap-2 shrink-0 bg-white px-3 py-1 rounded border border-slate-300 shadow-sm">
+        <span class="text-xs font-semibold text-slate-600 hidden sm:inline">Time Left:</span>
+        <span id="exam-timer" class="text-sm sm:text-base font-bold font-mono text-slate-900">30:00</span>
+      </div>
+    </div>
+
+    <!-- Main Exam Workspace (Left Question Area + Right Collapsible Sidebar) -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+      <!-- Left Question Workspace (~75% on desktop) -->
+      <div id="exam-main-area" class="flex-1 flex flex-col min-w-0 bg-white">
+        <!-- Question Header Bar -->
+        <div class="px-4 py-2 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="font-bold text-sm sm:text-base text-[#1f4e79]" id="q-number-label">Question No. 1</div>
+          <div class="text-xs font-medium text-slate-600 flex items-center gap-3">
+            <span>Marks for correct answer: <strong id="q-pos-label" class="text-emerald-700">+4</strong></span>
+            <span class="text-slate-300">|</span>
+            <span>Negative Marks: <strong id="q-neg-label" class="text-red-600">-1</strong></span>
+          </div>
+        </div>
+
+        <!-- Scrollable Question Body & Options -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div id="q-text-body" class="text-sm sm:text-base text-slate-900 leading-relaxed whitespace-pre-wrap mb-5 font-medium"></div>
+
+          <!-- Optional Question Image -->
+          <div id="q-image-container" class="hidden mb-5">
+            <img id="q-image" src="" alt="Question figure" class="max-w-full max-h-72 rounded border border-slate-200 shadow-sm" onerror="this.src='https://placehold.co/480x200/e2e8f0/475569?text=Image+Unavailable';" />
+          </div>
+
+          <!-- Options List -->
+          <div id="q-options-container" class="space-y-2.5 max-w-3xl">
+            <!-- Dynamically rendered radio options -->
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar (Classic TCS iON Layout) -->
+        <div class="px-3 sm:px-4 py-3 bg-[#f5f7fa] border-t border-slate-300 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="markForReviewAndNext()" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#1f4e79] bg-white hover:bg-blue-50 border border-[#337ab7] rounded shadow-sm transition">
+              Mark for Review &amp; Next
+            </button>
+            <button onclick="clearResponse()" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded shadow-sm transition">
+              Clear Response
+            </button>
+          </div>
+          <button onclick="saveAndNext()" class="px-5 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-white bg-[#337ab7] hover:bg-[#286090] rounded shadow-sm transition">
+            Save &amp; Next
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Collapsible Sidebar Toggle Handle -->
+      <button
+        id="desktop-sidebar-toggle"
+        onclick="toggleSidebar()"
+        title="Toggle Question Palette"
+        class="hidden lg:flex items-center justify-center w-5 bg-[#2c3e50] hover:bg-[#1f4e79] text-white shrink-0 cursor-pointer transition"
+      >
+        <span id="sidebar-toggle-arrow" class="text-xs font-bold">&rsaquo;</span>
+      </button>
+
+      <!-- Right Sidebar (Candidate & Question Palette) -->
+      <aside
+        id="exam-sidebar"
+        class="fixed inset-y-0 right-0 z-40 w-80 lg:static lg:w-72 xl:w-80 bg-[#e8f0f7] border-l border-slate-300 flex flex-col shrink-0 transform translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none"
+      >
+        <!-- Mobile Close Bar -->
+        <div class="lg:hidden flex items-center justify-between px-3 py-2 bg-[#2c3e50] text-white">
+          <span class="text-xs font-bold uppercase">Question Palette</span>
+          <button onclick="toggleSidebar()" class="text-xs px-2 py-1 bg-white/15 rounded">Close &times;</button>
+        </div>
+
+        <!-- Candidate Profile Card -->
+        <div class="p-3 bg-white border-b border-slate-300 flex items-center gap-3 shrink-0">
+          <div class="w-11 h-11 rounded-full bg-[#e8f0f7] border border-[#1f4e79] flex items-center justify-center text-[#1f4e79] shrink-0">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div id="sidebar-candidate-name" class="text-sm font-bold text-slate-900 truncate">John Doe</div>
+            <div class="text-[11px] text-slate-500">Candidate</div>
+          </div>
+        </div>
+
+        <!-- 5 Classic TCS iON Status Legend with Live Counts -->
+        <div class="p-3 bg-white border-b border-slate-300 grid grid-cols-2 gap-y-2.5 gap-x-2 text-[11px] text-slate-700 shrink-0">
+          <div class="flex items-center gap-2">
+            <span id="legend-answered" class="ion-badge ion-badge-sm status-answered shrink-0">0</span>
+            <span class="leading-tight">Answered</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="legend-not-answered" class="ion-badge ion-badge-sm status-not-answered shrink-0">0</span>
+            <span class="leading-tight">Not Answered</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="legend-not-visited" class="ion-badge ion-badge-sm status-not-visited shrink-0">0</span>
+            <span class="leading-tight">Not Visited</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="legend-marked" class="ion-badge ion-badge-sm status-marked shrink-0">0</span>
+            <span class="leading-tight">Marked for Review</span>
+          </div>
+          <div class="col-span-2 flex items-center gap-2">
+            <span id="legend-answered-marked" class="ion-badge ion-badge-sm status-answered-marked shrink-0">0</span>
+            <span class="leading-tight">Answered &amp; Marked for Review</span>
+          </div>
+        </div>
+
+        <!-- Palette Section Heading -->
+        <div class="px-3 py-2 bg-[#1f4e79] text-white text-xs font-bold tracking-wide shrink-0" id="palette-section-title">
+          Section 1
+        </div>
+        <div class="px-3 py-1.5 bg-[#dce8f3] text-[11px] font-semibold text-slate-700 border-b border-slate-300 shrink-0">
+          Choose a Question
+        </div>
+
+        <!-- Scrollable Question Palette Grid -->
+        <div id="question-palette-grid" class="flex-1 overflow-y-auto p-3 grid grid-cols-5 gap-2.5 content-start">
+          <!-- Dynamically rendered question buttons -->
+        </div>
+
+        <!-- Bottom Submit Button -->
+        <div class="p-3 bg-[#dce8f3] border-t border-slate-300 shrink-0">
+          <button onclick="openSubmitModal()" class="w-full py-2.5 bg-[#008cba] hover:bg-[#007399] text-white text-sm font-bold rounded shadow-sm transition">
+            Submit
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Draggable Floating TCS iON Scientific Virtual Calculator -->
+    <div id="ion-calculator" class="hidden no-print">
+      <div id="calc-drag-handle" class="calc-header">
+        <div class="flex items-center gap-1.5 text-xs font-bold tracking-wide">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span>Scientific Calculator</span>
+        </div>
+        <button onclick="toggleCalculator()" class="text-white/85 hover:text-white font-bold text-base leading-none px-1">&times;</button>
+      </div>
+
+      <!-- Dual-Line LCD Display -->
+      <div class="calc-lcd">
+        <div class="flex items-center justify-between text-[10px] text-slate-500 mb-0.5">
+          <div class="flex items-center gap-2">
+            <span id="calc-mode-badge" class="font-bold text-[#1f4e79]">DEG</span>
+            <span id="calc-mem-badge" class="hidden font-bold text-emerald-700">M</span>
+          </div>
+          <div id="calc-expr-line" class="truncate max-w-[230px] text-slate-500 min-h-[14px]"></div>
+        </div>
+        <div id="calc-result-line" class="text-lg font-bold text-slate-900 truncate">0</div>
+      </div>
+
+      <!-- Mode & Memory Row -->
+      <div class="px-2 pb-1.5 flex items-center justify-between gap-1 text-[11px]">
+        <div class="flex items-center gap-2 bg-white px-2 py-0.5 rounded border border-slate-300">
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="radio" name="calc-angle" value="DEG" checked onchange="setCalcAngleMode('DEG')" class="accent-[#2d70b3]" />
+            <span class="font-semibold">Deg</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="radio" name="calc-angle" value="RAD" onchange="setCalcAngleMode('RAD')" class="accent-[#2d70b3]" />
+            <span class="font-semibold">Rad</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-5 gap-1 flex-1">
+          <button onclick="calcMemory('MC')" class="calc-btn">MC</button>
+          <button onclick="calcMemory('MR')" class="calc-btn">MR</button>
+          <button onclick="calcMemory('MS')" class="calc-btn">MS</button>
+          <button onclick="calcMemory('M+')" class="calc-btn">M+</button>
+          <button onclick="calcMemory('M-')" class="calc-btn">M-</button>
+        </div>
+      </div>
+
+      <!-- Scientific & Standard Keypad -->
+      <div class="p-2 pt-0 grid grid-cols-5 gap-1">
+        <!-- Row 1: Trig -->
+        <button onclick="calcUnary('sin')" class="calc-btn">sin</button>
+        <button onclick="calcUnary('cos')" class="calc-btn">cos</button>
+        <button onclick="calcUnary('tan')" class="calc-btn">tan</button>
+        <button onclick="calcInput('(')" class="calc-btn calc-btn-op">(</button>
+        <button onclick="calcInput(')')" class="calc-btn calc-btn-op">)</button>
+
+        <!-- Row 2: Inverse Trig -->
+        <button onclick="calcUnary('asin')" class="calc-btn">sin<sup>-1</sup></button>
+        <button onclick="calcUnary('acos')" class="calc-btn">cos<sup>-1</sup></button>
+        <button onclick="calcUnary('atan')" class="calc-btn">tan<sup>-1</sup></button>
+        <button onclick="calcBackspace()" class="calc-btn calc-btn-danger">⌫</button>
+        <button onclick="calcClear()" class="calc-btn calc-btn-danger">C</button>
+
+        <!-- Row 3: Logs & Exponentials -->
+        <button onclick="calcUnary('log')" class="calc-btn">log</button>
+        <button onclick="calcUnary('ln')" class="calc-btn">ln</button>
+        <button onclick="calcUnary('10x')" class="calc-btn">10<sup>x</sup></button>
+        <button onclick="calcUnary('ex')" class="calc-btn">e<sup>x</sup></button>
+        <button onclick="calcUnary('abs')" class="calc-btn">|x|</button>
+
+        <!-- Row 4: Powers & Roots -->
+        <button onclick="calcUnary('sq')" class="calc-btn">x<sup>2</sup></button>
+        <button onclick="calcUnary('cb')" class="calc-btn">x<sup>3</sup></button>
+        <button onclick="calcInput('^')" class="calc-btn calc-btn-op">x<sup>y</sup></button>
+        <button onclick="calcUnary('sqrt')" class="calc-btn">√x</button>
+        <button onclick="calcUnary('cbrt')" class="calc-btn">∛x</button>
+
+        <!-- Row 5: Constants & 7 8 9 / -->
+        <button onclick="calcUnary('inv')" class="calc-btn">1/x</button>
+        <button onclick="calcInput('7')" class="calc-btn calc-btn-num">7</button>
+        <button onclick="calcInput('8')" class="calc-btn calc-btn-num">8</button>
+        <button onclick="calcInput('9')" class="calc-btn calc-btn-num">9</button>
+        <button onclick="calcInput('/')" class="calc-btn calc-btn-op">÷</button>
+
+        <!-- Row 6: Factorial & 4 5 6 * -->
+        <button onclick="calcUnary('fact')" class="calc-btn">n!</button>
+        <button onclick="calcInput('4')" class="calc-btn calc-btn-num">4</button>
+        <button onclick="calcInput('5')" class="calc-btn calc-btn-num">5</button>
+        <button onclick="calcInput('6')" class="calc-btn calc-btn-num">6</button>
+        <button onclick="calcInput('*')" class="calc-btn calc-btn-op">×</button>
+
+        <!-- Row 7: Pi & 1 2 3 - -->
+        <button onclick="calcConstant('pi')" class="calc-btn">π</button>
+        <button onclick="calcInput('1')" class="calc-btn calc-btn-num">1</button>
+        <button onclick="calcInput('2')" class="calc-btn calc-btn-num">2</button>
+        <button onclick="calcInput('3')" class="calc-btn calc-btn-num">3</button>
+        <button onclick="calcInput('-')" class="calc-btn calc-btn-op">−</button>
+
+        <!-- Row 8: e, +/-, 0, ., + -->
+        <button onclick="calcConstant('e')" class="calc-btn">e</button>
+        <button onclick="calcNegate()" class="calc-btn">+/-</button>
+        <button onclick="calcInput('0')" class="calc-btn calc-btn-num">0</button>
+        <button onclick="calcInput('.')" class="calc-btn calc-btn-num">.</button>
+        <button onclick="calcInput('+')" class="calc-btn calc-btn-op">+</button>
+
+        <!-- Row 9: % and = -->
+        <button onclick="calcUnary('pct')" class="calc-btn calc-btn-op">%</button>
+        <button onclick="calcEquals()" class="calc-btn calc-btn-eq col-span-4">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 4: POST-TEST ANALYTICS & REVIEW DASHBOARD ==================== -->
+  <div id="screen-results" class="hidden flex-1 flex flex-col">
+    <header class="bg-[#1f4e79] text-white shadow no-print">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-bold" id="res-exam-title">Self-Assessment Result Report</h1>
+          <p class="text-xs text-blue-100" id="res-candidate-meta">Candidate: John Doe</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="retakeTest()" class="px-3.5 py-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 rounded border border-white/25 transition">
+            Retake Same Test
+          </button>
+          <button onclick="downloadResultJson()" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 rounded transition">
+            Download Report (JSON)
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 rounded border border-white/25 transition">
+            Print Report
+          </button>
+          <button onclick="goToSetup()" class="px-3.5 py-1.5 text-xs font-semibold bg-[#337ab7] hover:bg-[#286090] rounded transition">
+            Load New Test Link
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+      <!-- Scorecard Summary Cards -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-center">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Total Score</div>
+          <div id="res-score" class="text-2xl font-bold text-[#1f4e79] mt-1">0 / 0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-center">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Percentage</div>
+          <div id="res-percentage" class="text-2xl font-bold text-slate-800 mt-1">0%</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-center">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Accuracy</div>
+          <div id="res-accuracy" class="text-2xl font-bold text-blue-700 mt-1">0%</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-center">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Time Taken</div>
+          <div id="res-time" class="text-2xl font-bold text-slate-800 mt-1">00:00</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-center">
+          <div class="text-xs font-semibold text-emerald-600 uppercase">Correct</div>
+          <div id="res-correct" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-center">
+          <div class="text-xs font-semibold text-red-600 uppercase">Incorrect / Skip</div>
+          <div class="text-xl font-bold mt-1">
+            <span id="res-incorrect" class="text-red-600">0</span>
+            <span class="text-slate-300 mx-1">/</span>
+            <span id="res-unattempted" class="text-slate-500">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section-wise Performance Table -->
+      <section class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 font-bold text-sm text-[#1f4e79]">
+          Section-wise Performance Summary
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Section Name</th>
+                <th class="px-4 py-2.5 text-center">Total Qs</th>
+                <th class="px-4 py-2.5 text-center">Correct</th>
+                <th class="px-4 py-2.5 text-center">Incorrect</th>
+                <th class="px-4 py-2.5 text-center">Unattempted</th>
+                <th class="px-4 py-2.5 text-center">Accuracy</th>
+                <th class="px-4 py-2.5 text-right">Score</th>
+              </tr>
+            </thead>
+            <tbody id="res-section-table-body" class="divide-y divide-slate-200">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Detailed Question-by-Question Review -->
+      <section class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-bold text-sm text-[#1f4e79]">Detailed Question-by-Question Review</h2>
+          <div id="review-filter-tabs" class="flex flex-wrap gap-1.5 no-print">
+            <button onclick="renderReviewList('all')" data-filter="all" class="review-filter-btn px-3 py-1 text-xs font-semibold rounded bg-[#1f4e79] text-white">All</button>
+            <button onclick="renderReviewList('correct')" data-filter="correct" class="review-filter-btn px-3 py-1 text-xs font-semibold rounded bg-slate-200 text-slate-700 hover:bg-slate-300">Correct</button>
+            <button onclick="renderReviewList('incorrect')" data-filter="incorrect" class="review-filter-btn px-3 py-1 text-xs font-semibold rounded bg-slate-200 text-slate-700 hover:bg-slate-300">Incorrect</button>
+            <button onclick="renderReviewList('unattempted')" data-filter="unattempted" class="review-filter-btn px-3 py-1 text-xs font-semibold rounded bg-slate-200 text-slate-700 hover:bg-slate-300">Unattempted</button>
+            <button onclick="renderReviewList('marked')" data-filter="marked" class="review-filter-btn px-3 py-1 text-xs font-semibold rounded bg-slate-200 text-slate-700 hover:bg-slate-300">Marked for Review</button>
+          </div>
+        </div>
+        <div id="res-review-list" class="divide-y divide-slate-200">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS (SUBMIT CONFIRMATION, QUESTION PAPER, INSTRUCTIONS) ==================== -->
+  <!-- Generic Modal Backdrop -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <!-- Submit Confirmation Modal -->
+    <div id="modal-submit" class="hidden bg-white rounded-lg shadow-2xl max-w-2xl w-full overflow-hidden">
+      <div class="bg-[#1f4e79] text-white px-5 py-3 font-bold text-base flex items-center justify-between">
+        <span>Exam Summary &amp; Final Submission</span>
+        <button onclick="closeAllModals()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-sm text-slate-700">Please review your section-wise question summary before submitting the test:</p>
+        <div class="overflow-x-auto border border-slate-200 rounded">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2">Section Name</th>
+                <th class="px-3 py-2 text-center">Total</th>
+                <th class="px-3 py-2 text-center text-emerald-700">Answered</th>
+                <th class="px-3 py-2 text-center text-red-600">Not Answered</th>
+                <th class="px-3 py-2 text-center text-purple-700">Marked</th>
+                <th class="px-3 py-2 text-center text-slate-600">Not Visited</th>
+              </tr>
+            </thead>
+            <tbody id="submit-summary-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-500">Note: Questions marked as "Answered &amp; Marked for Review" are counted under Answered for evaluation.</p>
+        <div class="flex justify-end gap-3 pt-2">
+          <button onclick="closeAllModals()" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded border border-slate-300">
+            No, Resume Exam
+          </button>
+          <button onclick="finalizeExam(false)" class="px-5 py-2 text-sm font-semibold text-white bg-[#337ab7] hover:bg-[#286090] rounded shadow-sm">
+            Yes, Submit Exam
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Question Paper Modal -->
+    <div id="modal-qpaper" class="hidden bg-white rounded-lg shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="bg-[#1f4e79] text-white px-5 py-3 font-bold text-base flex items-center justify-between shrink-0">
+        <span>Full Question Paper</span>
+        <button onclick="closeAllModals()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="qpaper-modal-body" class="p-5 overflow-y-auto space-y-5 text-sm"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="closeAllModals()" class="px-4 py-1.5 text-sm font-semibold bg-[#337ab7] text-white rounded">Close</button>
+      </div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="modal-instructions" class="hidden bg-white rounded-lg shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="bg-[#1f4e79] text-white px-5 py-3 font-bold text-base flex items-center justify-between shrink-0">
+        <span>Examination Instructions</span>
+        <button onclick="closeAllModals()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3 text-sm text-slate-700">
+        <p><strong>Save &amp; Next:</strong> Saves your selected option and moves to the next question.</p>
+        <p><strong>Mark for Review &amp; Next:</strong> Marks the current question for review (with or without an answer) and moves to the next question. Questions that are both Answered and Marked for Review are evaluated.</p>
+        <p><strong>Clear Response:</strong> Clears your currently selected option for the active question.</p>
+        <p><strong>Auto-Submit:</strong> The test will automatically submit when the countdown timer reaches 00:00.</p>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="closeAllModals()" class="px-4 py-1.5 text-sm font-semibold bg-[#337ab7] text-white rounded">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. APPLICATION STATE
+       ========================================================================= */
+    const appState = {
+      config: {
+        title: 'Self-Assessment Mock Test',
+        candidate: 'John Doe',
+        durationMinutes: 30,
+        positiveMarks: 4,
+        negativeMarks: 1
+      },
+      // Array of normalized question objects:
+      // { id, section, question, options: [A,B,C,D], answer: 0..3, explanation, image }
+      questions: [],
+      sections: [], // Unique ordered section names
+      // Per-question user state:
+      // { selected: null | 0..3, status: 'not-visited' | 'not-answered' | 'answered' | 'marked' | 'answered-marked' }
+      responses: [],
+      currentIndex: 0,
+      timerInterval: null,
+      remainingSeconds: 0,
+      startTimeMs: 0,
+      timeTakenSeconds: 0,
+      sidebarOpenDesktop: true,
+      sidebarOpenMobile: false
+    };
+
+    /* =========================================================================
+       2. PRE-BUILT DEMO TESTS
+       ========================================================================= */
+    const DEMO_TESTS = {
+      aptitude: {
+        title: 'General Aptitude & Reasoning Mock',
+        durationMinutes: 20,
+        positiveMarks: 4,
+        negativeMarks: 1,
+        questions: [
+          { section: 'Quantitative Aptitude', question: 'A train 150 meters long is running at a speed of 54 km/hr. How much time will it take to cross a telegraph pole?', options: ['8 seconds', '10 seconds', '12 seconds', '15 seconds'], answer: 1, explanation: 'Speed = 54 × (5/18) = 15 m/s. Time = Distance / Speed = 150 / 15 = 10 seconds.' },
+          { section: 'Quantitative Aptitude', question: 'If the cost price of 12 pens is equal to the selling price of 10 pens, what is the profit percentage?', options: ['16.67%', '20%', '25%', '15%'], answer: 1, explanation: 'Profit % = ((12 - 10) / 10) × 100 = 20%.' },
+          { section: 'Quantitative Aptitude', question: 'A and B together can complete a piece of work in 12 days, while A alone can complete it in 20 days. In how many days can B alone complete the work?', options: ['24 days', '28 days', '30 days', '32 days'], answer: 2, explanation: 'B\'s 1-day work = 1/12 - 1/20 = (5 - 3)/60 = 2/60 = 1/30. So B takes 30 days.' },
+          { section: 'Quantitative Aptitude', question: 'What is the compound interest on ₹10,000 for 2 years at 10% per annum compounded annually?', options: ['₹2,000', '₹2,100', '₹2,200', '₹1,900'], answer: 1, explanation: 'Amount = 10000 × (1.1)^2 = 12,100. CI = 12,100 - 10,000 = ₹2,100.' },
+          { section: 'Quantitative Aptitude', question: 'The average of 5 consecutive odd numbers is 27. What is the largest of these numbers?', options: ['29', '31', '33', '35'], answer: 1, explanation: 'The middle (3rd) number is 27. The numbers are 23, 25, 27, 29, 31. Largest = 31.' },
+          { section: 'Logical Reasoning', question: 'Find the next number in the series: 2, 6, 12, 20, 30, ?', options: ['40', '42', '44', '46'], answer: 1, explanation: 'Differences are +4, +6, +8, +10, so next is +12 => 30 + 12 = 42.' },
+          { section: 'Logical Reasoning', question: 'In a certain code language, COMPUTER is written as RFUVQNPC. How is MEDICINE written in that code?', options: ['EOJDEJFM', 'EOJDJEFM', 'MFEJDJOE', 'MFEDJJOE'], answer: 1, explanation: 'Reverse the word and shift each letter except the first and last by +1.' },
+          { section: 'Logical Reasoning', question: 'Pointing to a photograph, a man said, "I have no brother or sister, but that man\'s father is my father\'s son." Whose photograph was it?', options: ['His own', 'His son\'s', 'His father\'s', 'His nephew\'s'], answer: 1, explanation: '"My father\'s son" is the speaker himself. So that man\'s father is the speaker => it is his son\'s photograph.' },
+          { section: 'Logical Reasoning', question: 'Statements: All pens are books. Some books are pencils.\nConclusions:\nI. Some pens are pencils.\nII. Some books are pens.', options: ['Only I follows', 'Only II follows', 'Both I and II follow', 'Neither I nor II follows'], answer: 1, explanation: 'Since all pens are books, some books must be pens (II follows). No direct link between pens and pencils is guaranteed.' },
+          { section: 'Logical Reasoning', question: 'A man walks 5 km towards South and then turns to the right. After walking 3 km he turns to the left and walks 5 km. Now in which direction is he from the starting place?', options: ['West', 'South', 'North-East', 'South-West'], answer: 3, explanation: 'He moved 10 km South and 3 km West overall, placing him South-West of the starting point.' },
+          { section: 'Verbal Ability', question: 'Choose the word most similar in meaning to: EPHEMERAL', options: ['Permanent', 'Short-lived', 'Ancient', 'Mysterious'], answer: 1, explanation: 'Ephemeral means lasting for a very short time.' },
+          { section: 'Verbal Ability', question: 'Choose the word opposite in meaning to: MITIGATE', options: ['Alleviate', 'Aggravate', 'Soften', 'Pacify'], answer: 1, explanation: 'Mitigate means to make less severe; aggravate means to make worse.' },
+          { section: 'Verbal Ability', question: 'Identify the grammatically correct sentence:', options: ['Neither of the boys have submitted their assignment.', 'Neither of the boys has submitted his assignment.', 'Neither of the boy has submitted his assignment.', 'Neither of the boys are submitting his assignment.'], answer: 1, explanation: '"Neither of the + plural noun" takes a singular verb ("has") and singular pronoun ("his").' },
+          { section: 'Verbal Ability', question: 'Fill in the blank: The committee ______ divided in its opinion regarding the new policy.', options: ['was', 'were', 'has', 'is being'], answer: 1, explanation: 'When a collective noun acts as individuals (divided in opinion), a plural verb ("were") is used.' },
+          { section: 'Verbal Ability', question: 'Select the correct meaning of the idiom: "To burn the midnight oil"', options: ['To waste resources', 'To work or study late into the night', 'To start a controversy', 'To travel at night'], answer: 1, explanation: 'Burning the midnight oil means working or studying late into the night.' }
+        ]
+      },
+      pcm: {
+        title: 'PCM / Engineering Entrance Mock',
+        durationMinutes: 25,
+        positiveMarks: 4,
+        negativeMarks: 1,
+        questions: [
+          { section: 'Physics', question: 'A particle moves in a circle of radius R with constant speed v. The magnitude of average acceleration during half a revolution is:', options: ['v²/R', '2v²/(πR)', 'v²/(πR)', 'Zero'], answer: 1, explanation: 'Change in velocity = 2v. Time for half revolution = πR/v. Average acceleration = 2v / (πR/v) = 2v²/(πR).' },
+          { section: 'Physics', question: 'Two resistors of 6 Ω and 3 Ω are connected in parallel. Their equivalent resistance is:', options: ['9 Ω', '4.5 Ω', '2 Ω', '1.5 Ω'], answer: 2, explanation: 'R_eq = (6 × 3) / (6 + 3) = 18 / 9 = 2 Ω.' },
+          { section: 'Physics', question: 'The escape velocity from the Earth\'s surface is approximately 11.2 km/s. If a planet has twice the mass and twice the radius of Earth, its escape velocity is:', options: ['11.2 km/s', '22.4 km/s', '5.6 km/s', '15.8 km/s'], answer: 0, explanation: 'v_e = sqrt(2GM/R). Since both M and R double, the ratio M/R remains unchanged, so v_e = 11.2 km/s.' },
+          { section: 'Physics', question: 'Which phenomenon confirms the transverse nature of light waves?', options: ['Interference', 'Diffraction', 'Polarization', 'Dispersion'], answer: 2, explanation: 'Only transverse waves can be polarized.' },
+          { section: 'Chemistry', question: 'What is the hybridization of the central carbon atom in methane (CH₄)?', options: ['sp', 'sp²', 'sp³', 'dsp²'], answer: 2, explanation: 'Carbon forms 4 sigma bonds with hydrogen atoms, resulting in sp³ hybridization.' },
+          { section: 'Chemistry', question: 'The pH of a 0.001 M aqueous solution of HCl is:', options: ['1', '2', '3', '4'], answer: 2, explanation: 'HCl is a strong acid: [H⁺] = 10⁻³ M, so pH = -log(10⁻³) = 3.' },
+          { section: 'Chemistry', question: 'Which of the following elements has the highest electronegativity?', options: ['Oxygen', 'Chlorine', 'Nitrogen', 'Fluorine'], answer: 3, explanation: 'Fluorine is the most electronegative element on the Pauling scale (3.98).' },
+          { section: 'Chemistry', question: 'According to the ideal gas law PV = nRT, if pressure is doubled at constant temperature, the volume becomes:', options: ['Double', 'Half', 'Four times', 'Unchanged'], answer: 1, explanation: 'By Boyle\'s Law (T constant), P ∝ 1/V. Doubling P halves V.' },
+          { section: 'Mathematics', question: 'Evaluate the limit: lim (x → 0) [sin(3x) / x]', options: ['0', '1', '3', '1/3'], answer: 2, explanation: 'lim(x→0) [sin(3x)/(3x)] × 3 = 1 × 3 = 3.' },
+          { section: 'Mathematics', question: 'What is the derivative of f(x) = e^(2x) with respect to x?', options: ['e^(2x)', '2e^(2x)', '2xe^(2x)', 'e^x'], answer: 1, explanation: 'By the chain rule, d/dx(e^(2x)) = 2e^(2x).' },
+          { section: 'Mathematics', question: 'If A is a 3×3 matrix with det(A) = 4, then det(2A) is equal to:', options: ['8', '16', '32', '64'], answer: 2, explanation: 'For an n×n matrix, det(kA) = kⁿ det(A). Here 2³ × 4 = 8 × 4 = 32.' },
+          { section: 'Mathematics', type: 'nat', question: 'Numerical Answer Type (NAT): Compute the exact value of ∫₀¹ (3x² + 2x) dx. (Enter a number)', answer: '2', explanation: '[x³ + x²] from 0 to 1 = (1 + 1) - 0 = 2.' }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       3. UI HELPERS & TOASTS
+       ========================================================================= */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-[#1f4e79] text-white',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-600 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-md shadow-lg text-xs sm:text-sm font-medium ${colors[type] || colors.info} transition-opacity duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function showScreen(screenId) {
+      ['screen-setup', 'screen-instructions', 'screen-exam', 'screen-results'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function switchSetupTab(tab) {
+      const isUrl = tab === 'url';
+      document.getElementById('tab-panel-url').classList.toggle('hidden', !isUrl);
+      document.getElementById('tab-panel-paste').classList.toggle('hidden', isUrl);
+
+      const btnUrl = document.getElementById('tab-btn-url');
+      const btnPaste = document.getElementById('tab-btn-paste');
+      if (isUrl) {
+        btnUrl.className = 'flex-1 sm:flex-none px-5 py-3.5 text-sm font-semibold border-b-2 border-[#1f4e79] text-[#1f4e79] bg-white transition';
+        btnPaste.className = 'flex-1 sm:flex-none px-5 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btnPaste.className = 'flex-1 sm:flex-none px-5 py-3.5 text-sm font-semibold border-b-2 border-[#1f4e79] text-[#1f4e79] bg-white transition';
+        btnUrl.className = 'flex-1 sm:flex-none px-5 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    /* =========================================================================
+       4. PARSERS (JSON, CSV, PLAIN TEXT) & LINK FETCHER
+       ========================================================================= */
+    function normalizeAnswerIndex(rawAns, options) {
+      if (rawAns === undefined || rawAns === null || rawAns === '') return 0;
+      if (typeof rawAns === 'number' && rawAns >= 0 && rawAns < options.length) return rawAns;
+      const str = String(rawAns).trim();
+      const upper = str.toUpperCase();
+      if (['A', 'B', 'C', 'D', 'E'].includes(upper)) {
+        const idx = upper.charCodeAt(0) - 65;
+        if (idx < options.length) return idx;
+      }
+      if (/^[0-4]$/.test(str)) {
+        const num = parseInt(str, 10);
+        // Support 0-indexed or 1-indexed if 4
+        if (num >= 1 && num <= options.length && str !== '0') return num - 1;
+        if (num < options.length) return num;
+      }
+      // Match option text
+      const matchIdx = options.findIndex(opt => String(opt).trim().toLowerCase() === str.toLowerCase());
+      return matchIdx >= 0 ? matchIdx : 0;
+    }
+
+    function normalizeQuestionList(rawList) {
+      if (!Array.isArray(rawList) || rawList.length === 0) {
+        throw new Error('No valid questions found in the data.');
+      }
+      return rawList.map((item, idx) => {
+        const qText = item.question || item.q || item.text || item.prompt || '';
+        const qType = String(item.type || item.Type || '').toLowerCase() === 'nat' ? 'nat' : 'mcq';
+        let opts = [];
+        if (qType === 'mcq') {
+          if (Array.isArray(item.options) && item.options.length >= 2) {
+            opts = item.options.map(o => String(o));
+          } else if (Array.isArray(item.choices) && item.choices.length >= 2) {
+            opts = item.choices.map(o => String(o));
+          } else {
+            const a = item.optionA ?? item.OptionA ?? item.a ?? item.A ?? item['Option A'];
+            const b = item.optionB ?? item.OptionB ?? item.b ?? item.B ?? item['Option B'];
+            const c = item.optionC ?? item.OptionC ?? item.c ?? item.C ?? item['Option C'];
+            const d = item.optionD ?? item.OptionD ?? item.d ?? item.D ?? item['Option D'];
+            opts = [a, b, c, d].filter(v => v !== undefined && v !== null && String(v).trim() !== '').map(String);
+          }
+          if (!qText || opts.length < 2) {
+            throw new Error(`Question #${idx + 1} is missing question text or at least 2 options.`);
+          }
+        } else if (!qText) {
+          throw new Error(`Question #${idx + 1} is missing question text.`);
+        }
+        const rawAns = item.answer ?? item.Answer ?? item.correct ?? item.Correct ?? item.ans ?? item.Ans;
+        return {
+          id: idx + 1,
+          type: qType,
+          section: String(item.section || item.Section || item.subject || item.Subject || 'General Section').trim(),
+          question: String(qText).trim(),
+          options: opts,
+          answer: qType === 'nat' ? String(rawAns ?? '').trim() : normalizeAnswerIndex(rawAns, opts),
+          explanation: String(item.explanation || item.Explanation || item.solution || item.Solution || '').trim(),
+          image: String(item.image || item.Image || item.imageUrl || '').trim()
+        };
+      });
+    }
+
+    // RFC-4180 compliant CSV parser
+    function parseCSVText(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (char === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            field += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === ',') {
+            row.push(field.trim());
+            field = '';
+          } else if (char === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (char === '\n' || char === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += char;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+
+      const cleanRows = rows.filter(r => r.some(cell => cell !== ''));
+      if (cleanRows.length < 2) throw new Error('CSV must contain a header row and at least one question row.');
+
+      const headers = cleanRows[0].map(h => h.toLowerCase().trim());
+      const objects = cleanRows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, i) => {
+          obj[h] = r[i] || '';
+        });
+        return {
+          section: obj['section'] || obj['subject'] || 'General Section',
+          question: obj['question'] || obj['q'] || obj['text'] || '',
+          optionA: obj['option a'] || obj['optiona'] || obj['a'] || '',
+          optionB: obj['option b'] || obj['optionb'] || obj['b'] || '',
+          optionC: obj['option c'] || obj['optionc'] || obj['c'] || '',
+          optionD: obj['option d'] || obj['optiond'] || obj['d'] || '',
+          answer: obj['answer'] || obj['correct'] || obj['ans'] || 'A',
+          explanation: obj['explanation'] || obj['solution'] || '',
+          image: obj['image'] || obj['imageurl'] || ''
+        };
+      });
+      return normalizeQuestionList(objects);
+    }
+
+    // Simple Plain Text Parser (Q1. ... A) ... B) ... C) ... D) ... Ans: A)
+    function parsePlainText(text) {
+      const lines = text.split(/\r?\n/);
+      const questions = [];
+      let currentSection = 'General Section';
+      let currentQ = null;
+
+      const pushCurrent = () => {
+        if (currentQ && currentQ.question && currentQ.options.length >= 2) {
+          questions.push(currentQ);
+        }
+      };
+
+      for (let rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        const secMatch = line.match(/^(?:Section|Subject)\s*:\s*(.+)$/i);
+        if (secMatch) {
+          currentSection = secMatch[1].trim();
+          continue;
+        }
+
+        const qMatch = line.match(/^(?:Q\s*\d+|Question\s*\d+|\d+)\s*[\.\)\:]\s*(.+)$/i);
+        if (qMatch) {
+          pushCurrent();
+          currentQ = {
+            section: currentSection,
+            question: qMatch[1].trim(),
+            options: [],
+            answer: 'A',
+            explanation: ''
+          };
+          continue;
+        }
+
+        if (!currentQ) continue;
+
+        const optMatch = line.match(/^(?:\(?([A-Da-d])[\)\.\:])\s*(.+)$/);
+        if (optMatch) {
+          currentQ.options.push(optMatch[2].trim());
+          continue;
+        }
+
+        const ansMatch = line.match(/^(?:Ans|Answer|Correct)\s*[\:\-]\s*(.+)$/i);
+        if (ansMatch) {
+          currentQ.answer = ansMatch[1].trim();
+          continue;
+        }
+
+        const expMatch = line.match(/^(?:Exp|Explanation|Solution)\s*[\:\-]\s*(.+)$/i);
+        if (expMatch) {
+          currentQ.explanation = expMatch[1].trim();
+          continue;
+        }
+
+        // Continuation line for question text if options haven't started
+        if (currentQ.options.length === 0) {
+          currentQ.question += '\n' + line;
+        }
+      }
+      pushCurrent();
+
+      if (questions.length === 0) {
+        throw new Error('Could not detect any formatted questions. Use Q1. ... A) ... B) ... C) ... D) ... Ans: A');
+      }
+      return normalizeQuestionList(questions);
+    }
+
+    function autoParseRawContent(rawText) {
+      const trimmed = rawText.trim();
+      if (!trimmed) throw new Error('Input content is empty.');
+
+      // 1. Try JSON
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return { questions: normalizeQuestionList(parsed), meta: {} };
+        }
+        if (parsed && Array.isArray(parsed.questions)) {
+          return {
+            questions: normalizeQuestionList(parsed.questions),
+            meta: {
+              title: parsed.title,
+              durationMinutes: parsed.duration || parsed.durationMinutes,
+              positiveMarks: parsed.positiveMarks,
+              negativeMarks: parsed.negativeMarks
+            }
+          };
+        }
+        throw new Error('JSON must be an array of questions or an object containing a "questions" array.');
+      }
+
+      // 2. Try CSV (check if first line has commas and looks like headers)
+      const firstLine = trimmed.split(/\r?\n/)[0].toLowerCase();
+      if (firstLine.includes(',') && (firstLine.includes('question') || firstLine.includes('option'))) {
+        return { questions: parseCSVText(trimmed), meta: {} };
+      }
+
+      // 3. Fallback to Plain Text
+      return { questions: parsePlainText(trimmed), meta: {} };
+    }
+
+    async function fetchAndFrameFromUrl() {
+      const urlInput = document.getElementById('test-url-input').value.trim();
+      const errBox = document.getElementById('url-error-box');
+      const errTitle = document.getElementById('url-error-title');
+      const errMsg = document.getElementById('url-error-msg');
+      const btn = document.getElementById('btn-fetch-url');
+
+      errBox.classList.add('hidden');
+      if (!urlInput) {
+        errTitle.textContent = 'Missing Test Link';
+        errMsg.textContent = 'Please paste a public JSON URL or a published Google Sheets CSV URL.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>Fetching Test...</span>';
+
+      try {
+        const response = await fetch(urlInput);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: The server returned an error for this link.`);
+        }
+        const rawText = await response.text();
+        const { questions, meta } = autoParseRawContent(rawText);
+        frameExam(questions, meta);
+        showToast(`Loaded ${questions.length} questions successfully!`, 'success');
+      } catch (err) {
+        errBox.classList.remove('hidden');
+        if (err.name === 'TypeError' && err.message.toLowerCase().includes('fetch')) {
+          errTitle.textContent = 'Cross-Origin (CORS) Access Blocked';
+          errMsg.innerHTML =
+            'This link blocks direct browser requests (common for private Google Forms, Google Drive links, or protected web pages). ' +
+            'To load via URL, use a <strong>public GitHub Raw/Gist JSON link</strong> or a <strong>Published Google Sheets CSV link</strong> (File &rarr; Share &rarr; Publish to web &rarr; CSV). Otherwise, copy your questions and use the Paste tab.';
+        } else {
+          errTitle.textContent = 'Could Not Parse Test Link';
+          errMsg.textContent = err.message || 'An unexpected error occurred while reading the link.';
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg><span>Fetch &amp; Frame Test</span>';
+      }
+    }
+
+    function parseAndFrameFromPaste() {
+      const raw = document.getElementById('paste-data-input').value;
+      const errBox = document.getElementById('paste-error-box');
+      errBox.classList.add('hidden');
+      try {
+        const { questions, meta } = autoParseRawContent(raw);
+        frameExam(questions, meta);
+        showToast(`Framed ${questions.length} questions from pasted data!`, 'success');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function handleLocalFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('paste-data-input').value = e.target.result || '';
+        showToast(`Loaded "${file.name}". Click "Frame Test" to begin!`, 'success');
+      };
+      reader.onerror = () => showToast('Failed to read local file.', 'error');
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function loadDemoTest(key) {
+      const demo = DEMO_TESTS[key];
+      if (!demo) return;
+      document.getElementById('cfg-title').value = demo.title;
+      document.getElementById('cfg-duration').value = demo.durationMinutes;
+      document.getElementById('cfg-pos').value = demo.positiveMarks;
+      document.getElementById('cfg-neg').value = demo.negativeMarks;
+      frameExam(normalizeQuestionList(demo.questions), {});
+    }
+
+    /* =========================================================================
+       5. SAMPLE DOWNLOADS & TEMPLATE COPY
+       ========================================================================= */
+    const SAMPLE_JSON_OBJ = {
+      title: 'Sample Self-Assessment Test',
+      durationMinutes: 15,
+      positiveMarks: 4,
+      negativeMarks: 1,
+      questions: [
+        {
+          section: 'General Science',
+          question: 'Which planet is known as the Red Planet?',
+          options: ['Venus', 'Mars', 'Jupiter', 'Saturn'],
+          answer: 'B',
+          explanation: 'Mars appears reddish due to iron oxide (rust) on its surface.'
+        },
+        {
+          section: 'Mathematics',
+          question: 'What is the value of 15% of 200?',
+          options: ['20', '25', '30', '35'],
+          answer: 'C',
+          explanation: '0.15 × 200 = 30.'
+        }
+      ]
+    };
+
+    const SAMPLE_CSV_TEXT =
+`Section,Question,Option A,Option B,Option C,Option D,Answer,Explanation
+General Science,"Which planet is known as the Red Planet?",Venus,Mars,Jupiter,Saturn,B,"Mars appears reddish due to iron oxide on its surface."
+Mathematics,"What is the value of 15% of 200?",20,25,30,35,C,"0.15 x 200 = 30."`;
+
+    function downloadSample(format) {
+      const content = format === 'json' ? JSON.stringify(SAMPLE_JSON_OBJ, null, 2) : SAMPLE_CSV_TEXT;
+      const mime = format === 'json' ? 'application/json' : 'text/csv';
+      const filename = format === 'json' ? 'ion_sample_test.json' : 'ion_sample_test.csv';
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}`, 'success');
+    }
+
+    function copySampleTemplate() {
+      const text = JSON.stringify(SAMPLE_JSON_OBJ, null, 2);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON template copied to clipboard!', 'success');
+      } catch (e) {
+        showToast('Could not copy template.', 'error');
+      }
+      ta.remove();
+    }
+
+    function insertSamplePlainText() {
+      document.getElementById('paste-data-input').value =
+`Section: General Knowledge
+Q1. Which planet is known as the Red Planet?
+A) Venus
+B) Mars
+C) Jupiter
+D) Saturn
+Ans: B
+Explanation: Mars appears red due to iron oxide on its surface.
+
+Q2. Who wrote the Indian National Anthem "Jana Gana Mana"?
+A) Bankim Chandra Chatterjee
+B) Rabindranath Tagore
+C) Sarojini Naidu
+D) Mahatma Gandhi
+Ans: B
+Explanation: Rabindranath Tagore composed Jana Gana Mana in 1911.
+
+Section: Quantitative Aptitude
+Q3. What is the square root of 144?
+A) 11
+B) 12
+C) 13
+D) 14
+Ans: B
+Explanation: 12 × 12 = 144.`;
+    }
+
+    /* =========================================================================
+       6. FRAME EXAM & INSTRUCTIONS SCREEN
+       ========================================================================= */
+    function frameExam(questions, meta = {}) {
+      appState.config.title = meta.title || document.getElementById('cfg-title').value.trim() || 'Self-Assessment Mock Test';
+      appState.config.candidate = document.getElementById('cfg-candidate').value.trim() || 'John Doe';
+      appState.config.durationMinutes = Number(meta.durationMinutes || document.getElementById('cfg-duration').value) || 30;
+      appState.config.positiveMarks = Number(meta.positiveMarks ?? document.getElementById('cfg-pos').value) || 4;
+      appState.config.negativeMarks = Math.abs(Number(meta.negativeMarks ?? document.getElementById('cfg-neg').value) || 0);
+
+      // Sort questions grouped by section while preserving section order
+      const sectionOrder = [];
+      questions.forEach(q => {
+        if (!sectionOrder.includes(q.section)) sectionOrder.push(q.section);
+      });
+      const grouped = [];
+      sectionOrder.forEach(sec => {
+        questions.filter(q => q.section === sec).forEach(q => grouped.push(q));
+      });
+      grouped.forEach((q, idx) => (q.id = idx + 1));
+
+      appState.questions = grouped;
+      appState.sections = sectionOrder;
+      appState.responses = grouped.map(() => ({ selected: null, status: 'not-visited' }));
+      appState.currentIndex = 0;
+
+      // Populate Instructions Screen
+      document.getElementById('inst-exam-title').textContent = appState.config.title;
+      document.getElementById('inst-duration').textContent = `${appState.config.durationMinutes} minutes`;
+      document.getElementById('inst-total-qs').textContent = appState.questions.length;
+      document.getElementById('inst-total-secs').textContent = appState.sections.length;
+      document.getElementById('inst-pos-marks').textContent = `+${appState.config.positiveMarks}`;
+      document.getElementById('inst-neg-marks').textContent = `-${appState.config.negativeMarks}`;
+      document.getElementById('inst-candidate-name').textContent = appState.config.candidate;
+
+      const chk = document.getElementById('inst-checkbox');
+      chk.checked = false;
+      document.getElementById('btn-begin-exam').disabled = true;
+
+      showScreen('screen-instructions');
+    }
+
+    function toggleBeginButton() {
+      document.getElementById('btn-begin-exam').disabled = !document.getElementById('inst-checkbox').checked;
+    }
+
+    function goToSetup() {
+      clearInterval(appState.timerInterval);
+      closeAllModals();
+      showScreen('screen-setup');
+    }
+
+    /* =========================================================================
+       7. AUTHENTIC TCS iON EXAM INTERFACE LOGIC
+       ========================================================================= */
+    function startExam() {
+      document.getElementById('exam-header-title').textContent = appState.config.title;
+      document.getElementById('sidebar-candidate-name').textContent = appState.config.candidate;
+      document.getElementById('q-pos-label').textContent = `+${appState.config.positiveMarks}`;
+      document.getElementById('q-neg-label').textContent = `-${appState.config.negativeMarks}`;
+
+      appState.remainingSeconds = Math.max(60, Math.round(appState.config.durationMinutes * 60));
+      appState.startTimeMs = Date.now();
+      appState.currentIndex = 0;
+
+      // Mark first question as visited (not-answered)
+      if (appState.responses[0].status === 'not-visited') {
+        appState.responses[0].status = 'not-answered';
+      }
+
+      showScreen('screen-exam');
+      renderAllExamUI();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(appState.timerInterval);
+      updateTimerDisplay();
+      appState.timerInterval = setInterval(() => {
+        appState.remainingSeconds--;
+        updateTimerDisplay();
+        if (appState.remainingSeconds <= 0) {
+          clearInterval(appState.timerInterval);
+          showToast('Time is up! Auto-submitting your exam...', 'warning');
+          finalizeExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, appState.remainingSeconds) / 60);
+      const secs = Math.max(0, appState.remainingSeconds) % 60;
+      const el = document.getElementById('exam-timer');
+      el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (appState.remainingSeconds < 300) {
+        el.classList.add('text-red-600');
+        el.classList.remove('text-slate-900');
+      } else {
+        el.classList.remove('text-red-600');
+        el.classList.add('text-slate-900');
+      }
+    }
+
+    function renderAllExamUI() {
+      renderSectionTabs();
+      renderCurrentQuestion();
+      renderLegendCounts();
+      renderPalette();
+    }
+
+    function renderSectionTabs() {
+      const container = document.getElementById('section-tabs-container');
+      const currentSec = appState.questions[appState.currentIndex].section;
+      container.innerHTML = '';
+
+      appState.sections.forEach(sec => {
+        const secIndices = appState.questions
+          .map((q, i) => (q.section === sec ? i : -1))
+          .filter(i => i !== -1);
+
+        let ans = 0, notAns = 0, marked = 0, notVis = 0;
+        secIndices.forEach(i => {
+          const st = appState.responses[i].status;
+          if (st === 'answered' || st === 'answered-marked') ans++;
+          else if (st === 'not-answered') notAns++;
+          else if (st === 'marked') marked++;
+          else notVis++;
+        });
+
+        const isActive = sec === currentSec;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'section-tab-wrapper shrink-0';
+
+        const btn = document.createElement('button');
+        btn.className = isActive
+          ? 'px-3.5 py-1.5 text-xs font-bold bg-[#337ab7] text-white rounded-t border border-[#286090] shadow-sm'
+          : 'px-3.5 py-1.5 text-xs font-semibold bg-white text-slate-700 hover:bg-blue-50 rounded-t border border-slate-300';
+        btn.textContent = sec;
+        btn.onclick = () => jumpToQuestion(secIndices[0]);
+
+        const tooltip = document.createElement('div');
+        tooltip.className = 'section-tooltip';
+        tooltip.innerHTML = `
+          <div class="font-bold text-[#1f4e79] border-b border-slate-200 pb-1 mb-1.5">${sec}</div>
+          <div class="grid grid-cols-2 gap-1 text-[11px]">
+            <span class="text-emerald-700">Answered: <strong>${ans}</strong></span>
+            <span class="text-red-600">Not Ans: <strong>${notAns}</strong></span>
+            <span class="text-purple-700">Marked: <strong>${marked}</strong></span>
+            <span class="text-slate-500">Not Visited: <strong>${notVis}</strong></span>
+          </div>
+        `;
+
+        wrapper.appendChild(btn);
+        wrapper.appendChild(tooltip);
+        container.appendChild(wrapper);
+      });
+    }
+
+    function renderCurrentQuestion() {
+      const q = appState.questions[appState.currentIndex];
+      const resp = appState.responses[appState.currentIndex];
+
+      document.getElementById('q-number-label').textContent = `Question No. ${q.id}`;
+      document.getElementById('q-text-body').textContent = q.question;
+
+      const imgBox = document.getElementById('q-image-container');
+      const imgEl = document.getElementById('q-image');
+      if (q.image) {
+        imgEl.src = q.image;
+        imgBox.classList.remove('hidden');
+      } else {
+        imgBox.classList.add('hidden');
+      }
+
+      const optsContainer = document.getElementById('q-options-container');
+      optsContainer.innerHTML = '';
+
+      if (q.type === 'nat') {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'p-4 rounded-md border border-slate-200 bg-slate-50 space-y-2 max-w-md';
+        wrapper.innerHTML = `
+          <label class="block text-xs font-bold uppercase tracking-wide text-[#1f4e79]">Enter Numerical Answer</label>
+          <input
+            type="text"
+            inputmode="decimal"
+            value="${resp.selected !== null ? escapeHtml(resp.selected) : ''}"
+            placeholder="Type your numerical value..."
+            oninput="selectNatAnswer(this.value)"
+            class="w-full px-3.5 py-2.5 text-base font-mono font-semibold bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-[#337ab7]"
+          />
+          <p class="text-[11px] text-slate-500">Use the Scientific Calculator in the top bar for complex calculations.</p>
+        `;
+        optsContainer.appendChild(wrapper);
+        return;
+      }
+
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      q.options.forEach((optText, idx) => {
+        const isSelected = resp.selected === idx;
+        const label = document.createElement('label');
+        label.className = `flex items-start gap-3 p-3 rounded-md border cursor-pointer transition ${
+          isSelected
+            ? 'bg-blue-50/80 border-[#337ab7] ring-1 ring-[#337ab7]'
+            : 'bg-white border-slate-200 hover:bg-slate-50'
+        }`;
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'ion-q-option';
+        radio.value = idx;
+        radio.checked = isSelected;
+        radio.className = 'mt-1 w-4 h-4 accent-[#337ab7] cursor-pointer shrink-0';
+        radio.onchange = () => selectOption(idx);
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'text-sm sm:text-base text-slate-800 leading-snug';
+        textSpan.innerHTML = `<strong class="text-slate-600 mr-1.5">${letters[idx] || idx + 1})</strong> ${escapeHtml(optText)}`;
+
+        label.appendChild(radio);
+        label.appendChild(textSpan);
+        optsContainer.appendChild(label);
+      });
+    }
+
+    function selectOption(optionIdx) {
+      appState.responses[appState.currentIndex].selected = optionIdx;
+      renderCurrentQuestion();
+    }
+
+    function selectNatAnswer(val) {
+      const trimmed = val.trim();
+      appState.responses[appState.currentIndex].selected = trimmed === '' ? null : trimmed;
+    }
+
+    function saveAndNext() {
+      const resp = appState.responses[appState.currentIndex];
+      resp.status = resp.selected !== null ? 'answered' : 'not-answered';
+      moveToNextQuestion();
+    }
+
+    function markForReviewAndNext() {
+      const resp = appState.responses[appState.currentIndex];
+      resp.status = resp.selected !== null ? 'answered-marked' : 'marked';
+      moveToNextQuestion();
+    }
+
+    function clearResponse() {
+      const resp = appState.responses[appState.currentIndex];
+      resp.selected = null;
+      resp.status = 'not-answered';
+      renderAllExamUI();
+    }
+
+    function moveToNextQuestion() {
+      const nextIdx = (appState.currentIndex + 1) % appState.questions.length;
+      jumpToQuestion(nextIdx);
+    }
+
+    function jumpToQuestion(targetIdx) {
+      appState.currentIndex = targetIdx;
+      if (appState.responses[targetIdx].status === 'not-visited') {
+        appState.responses[targetIdx].status = 'not-answered';
+      }
+      renderAllExamUI();
+    }
+
+    function renderLegendCounts() {
+      const counts = {
+        answered: 0,
+        'not-answered': 0,
+        'not-visited': 0,
+        marked: 0,
+        'answered-marked': 0
+      };
+      appState.responses.forEach(r => {
+        if (counts[r.status] !== undefined) counts[r.status]++;
+      });
+      document.getElementById('legend-answered').textContent = counts.answered;
+      document.getElementById('legend-not-answered').textContent = counts['not-answered'];
+      document.getElementById('legend-not-visited').textContent = counts['not-visited'];
+      document.getElementById('legend-marked').textContent = counts.marked;
+      document.getElementById('legend-answered-marked').textContent = counts['answered-marked'];
+    }
+
+    function renderPalette() {
+      const currentSec = appState.questions[appState.currentIndex].section;
+      document.getElementById('palette-section-title').textContent = currentSec;
+
+      const grid = document.getElementById('question-palette-grid');
+      grid.innerHTML = '';
+
+      appState.questions.forEach((q, idx) => {
+        if (q.section !== currentSec) return;
+        const resp = appState.responses[idx];
+        const btn = document.createElement('button');
+        btn.className = `ion-badge status-${resp.status} ${idx === appState.currentIndex ? 'palette-active' : ''} mx-auto`;
+        btn.textContent = q.id;
+        btn.onclick = () => {
+          jumpToQuestion(idx);
+          if (window.innerWidth < 1024) toggleSidebar();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('exam-sidebar');
+      const arrow = document.getElementById('sidebar-toggle-arrow');
+      if (window.innerWidth < 1024) {
+        appState.sidebarOpenMobile = !appState.sidebarOpenMobile;
+        sidebar.classList.toggle('translate-x-full', !appState.sidebarOpenMobile);
+      } else {
+        appState.sidebarOpenDesktop = !appState.sidebarOpenDesktop;
+        sidebar.classList.toggle('lg:hidden', !appState.sidebarOpenDesktop);
+        arrow.innerHTML = appState.sidebarOpenDesktop ? '&rsaquo;' : '&lsaquo;';
+      }
+    }
+
+    /* =========================================================================
+       8. MODALS (SUBMIT SUMMARY, QUESTION PAPER, INSTRUCTIONS)
+       ========================================================================= */
+    function closeAllModals() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      ['modal-submit', 'modal-qpaper', 'modal-instructions'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function openSubmitModal() {
+      const tbody = document.getElementById('submit-summary-body');
+      tbody.innerHTML = '';
+
+      appState.sections.forEach(sec => {
+        const idxs = appState.questions.map((q, i) => (q.section === sec ? i : -1)).filter(i => i !== -1);
+        let ans = 0, notAns = 0, marked = 0, notVis = 0;
+        idxs.forEach(i => {
+          const st = appState.responses[i].status;
+          if (st === 'answered' || st === 'answered-marked') ans++;
+          else if (st === 'not-answered') notAns++;
+          else if (st === 'marked') marked++;
+          else notVis++;
+        });
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtml(sec)}</td>
+          <td class="px-3 py-2 text-center">${idxs.length}</td>
+          <td class="px-3 py-2 text-center font-semibold text-emerald-700">${ans}</td>
+          <td class="px-3 py-2 text-center font-semibold text-red-600">${notAns}</td>
+          <td class="px-3 py-2 text-center font-semibold text-purple-700">${marked}</td>
+          <td class="px-3 py-2 text-center text-slate-500">${notVis}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('modal-submit').classList.remove('hidden');
+    }
+
+    function openQuestionPaperModal() {
+      const body = document.getElementById('qpaper-modal-body');
+      body.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      appState.questions.forEach(q => {
+        const div = document.createElement('div');
+        div.className = 'pb-4 border-b border-slate-200 last:border-b-0';
+        div.innerHTML = `
+          <div class="text-xs font-bold text-[#1f4e79] mb-1">Q${q.id}. [${escapeHtml(q.section)}]</div>
+          <div class="text-slate-900 whitespace-pre-wrap mb-2">${escapeHtml(q.question)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-slate-700">
+            ${q.options.map((o, i) => `<div><strong>${letters[i]})</strong> ${escapeHtml(o)}</div>`).join('')}
+          </div>
+        `;
+        body.appendChild(div);
+      });
+
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('modal-qpaper').classList.remove('hidden');
+    }
+
+    function openInstructionsModal() {
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('modal-instructions').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       9. POST-TEST ANALYTICS & REVIEW DASHBOARD
+       ========================================================================= */
+    function finalizeExam(isAuto = false) {
+      clearInterval(appState.timerInterval);
+      closeAllModals();
+
+      const elapsed = Math.max(1, Math.round((Date.now() - appState.startTimeMs) / 1000));
+      appState.timeTakenSeconds = Math.min(elapsed, appState.config.durationMinutes * 60);
+
+      const pos = appState.config.positiveMarks;
+      const neg = appState.config.negativeMarks;
+      const maxScore = appState.questions.length * pos;
+
+      let totalCorrect = 0, totalIncorrect = 0, totalUnattempted = 0;
+
+      appState.questions.forEach((q, idx) => {
+        const resp = appState.responses[idx];
+        const isEvaluated = resp.selected !== null && resp.selected !== '' && (resp.status === 'answered' || resp.status === 'answered-marked');
+        if (!isEvaluated) {
+          totalUnattempted++;
+        } else if (isAnswerCorrect(q, resp.selected)) {
+          totalCorrect++;
+        } else {
+          totalIncorrect++;
+        }
+      });
+
+      const totalScore = totalCorrect * pos - totalIncorrect * neg;
+      const attempted = totalCorrect + totalIncorrect;
+      const percentage = maxScore > 0 ? ((totalScore / maxScore) * 100).toFixed(1) : '0.0';
+      const accuracy = attempted > 0 ? ((totalCorrect / attempted) * 100).toFixed(1) : '0.0';
+
+      const mins = Math.floor(appState.timeTakenSeconds / 60);
+      const secs = appState.timeTakenSeconds % 60;
+
+      document.getElementById('res-exam-title').textContent = `${appState.config.title} — Result Report`;
+      document.getElementById('res-candidate-meta').textContent = `Candidate: ${appState.config.candidate} | Submitted: ${new Date().toLocaleString()}`;
+      document.getElementById('res-score').textContent = `${totalScore} / ${maxScore}`;
+      document.getElementById('res-percentage').textContent = `${percentage}%`;
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('res-time').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      document.getElementById('res-correct').textContent = totalCorrect;
+      document.getElementById('res-incorrect').textContent = totalIncorrect;
+      document.getElementById('res-unattempted').textContent = totalUnattempted;
+
+      // Section-wise Table
+      const secBody = document.getElementById('res-section-table-body');
+      secBody.innerHTML = '';
+      appState.sections.forEach(sec => {
+        const idxs = appState.questions.map((q, i) => (q.section === sec ? i : -1)).filter(i => i !== -1);
+        let c = 0, w = 0, u = 0;
+        idxs.forEach(i => {
+          const r = appState.responses[i];
+          const isEval = r.selected !== null && r.selected !== '' && (r.status === 'answered' || r.status === 'answered-marked');
+          if (!isEval) u++;
+          else if (isAnswerCorrect(appState.questions[i], r.selected)) c++;
+          else w++;
+        });
+        const secScore = c * pos - w * neg;
+        const secMax = idxs.length * pos;
+        const secAcc = (c + w) > 0 ? ((c / (c + w)) * 100).toFixed(1) : '0.0';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-2.5 font-semibold text-slate-800">${escapeHtml(sec)}</td>
+          <td class="px-4 py-2.5 text-center">${idxs.length}</td>
+          <td class="px-4 py-2.5 text-center text-emerald-700 font-semibold">${c}</td>
+          <td class="px-4 py-2.5 text-center text-red-600 font-semibold">${w}</td>
+          <td class="px-4 py-2.5 text-center text-slate-500">${u}</td>
+          <td class="px-4 py-2.5 text-center font-medium">${secAcc}%</td>
+          <td class="px-4 py-2.5 text-right font-bold text-[#1f4e79]">${secScore} / ${secMax}</td>
+        `;
+        secBody.appendChild(tr);
+      });
+
+      renderReviewList('all');
+      showScreen('screen-results');
+      if (!isAuto) showToast('Examination submitted successfully!', 'success');
+    }
+
+    function renderReviewList(filter) {
+      // Update active filter button
+      document.querySelectorAll('.review-filter-btn').forEach(btn => {
+        const active = btn.getAttribute('data-filter') === filter;
+        btn.className = active
+          ? 'review-filter-btn px-3 py-1 text-xs font-semibold rounded bg-[#1f4e79] text-white'
+          : 'review-filter-btn px-3 py-1 text-xs font-semibold rounded bg-slate-200 text-slate-700 hover:bg-slate-300';
+      });
+
+      const container = document.getElementById('res-review-list');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      let shownCount = 0;
+
+      appState.questions.forEach((q, idx) => {
+        const resp = appState.responses[idx];
+        const isEval = resp.selected !== null && resp.selected !== '' && (resp.status === 'answered' || resp.status === 'answered-marked');
+        const isCorrect = isEval && isAnswerCorrect(q, resp.selected);
+        const isIncorrect = isEval && !isAnswerCorrect(q, resp.selected);
+        const isUnattempted = !isEval;
+        const isMarked = resp.status === 'marked' || resp.status === 'answered-marked';
+
+        if (filter === 'correct' && !isCorrect) return;
+        if (filter === 'incorrect' && !isIncorrect) return;
+        if (filter === 'unattempted' && !isUnattempted) return;
+        if (filter === 'marked' && !isMarked) return;
+
+        shownCount++;
+        const badgeHtml = isCorrect
+          ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded bg-emerald-100 text-emerald-800">Correct (+${appState.config.positiveMarks})</span>`
+          : isIncorrect
+            ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded bg-red-100 text-red-800">Incorrect (-${appState.config.negativeMarks})</span>`
+            : `<span class="px-2 py-0.5 text-[11px] font-bold rounded bg-slate-100 text-slate-600">Unattempted (0)</span>`;
+
+        const item = document.createElement('div');
+        item.className = 'p-4 sm:p-5 space-y-3';
+        const optionsReviewHtml = q.type === 'nat'
+          ? `<div class="flex flex-wrap gap-3 text-xs sm:text-sm">
+               <div class="px-3 py-2 rounded border ${isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-300 bg-slate-50 text-slate-800'}">
+                 <strong>Your Answer:</strong> ${isEval ? escapeHtml(resp.selected) : 'Not Attempted'}
+               </div>
+               <div class="px-3 py-2 rounded border border-emerald-500 bg-emerald-50 text-emerald-900">
+                 <strong>Correct Answer:</strong> ${escapeHtml(q.answer)}
+               </div>
+             </div>`
+          : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.options.map((opt, oIdx) => {
+                let cls = 'border-slate-200 bg-white text-slate-700';
+                let tag = '';
+                if (oIdx === q.answer) {
+                  cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                  tag = ' <span class="text-xs text-emerald-700 font-bold ml-1">(Correct Answer)</span>';
+                } else if (isEval && oIdx === resp.selected && oIdx !== q.answer) {
+                  cls = 'border-red-400 bg-red-50 text-red-900 font-semibold';
+                  tag = ' <span class="text-xs text-red-700 font-bold ml-1">(Your Answer)</span>';
+                }
+                return `<div class="p-2.5 rounded border text-xs sm:text-sm ${cls}"><strong>${letters[oIdx]})</strong> ${escapeHtml(opt)}${tag}</div>`;
+              }).join('')}
+            </div>`;
+
+        item.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-[#1f4e79]">Question ${q.id} &bull; ${escapeHtml(q.section)}</div>
+            <div class="flex items-center gap-2">
+              ${isMarked ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-purple-100 text-purple-800">Marked for Review</span>' : ''}
+              ${badgeHtml}
+            </div>
+          </div>
+          <div class="text-sm sm:text-base text-slate-900 font-medium whitespace-pre-wrap">${escapeHtml(q.question)}</div>
+          ${optionsReviewHtml}
+          ${q.explanation ? `<div class="p-3 rounded bg-blue-50/70 border border-blue-200 text-xs sm:text-sm text-slate-700"><strong class="text-[#1f4e79]">Explanation:</strong> ${escapeHtml(q.explanation)}</div>` : ''}
+        `;
+        container.appendChild(item);
+      });
+
+      if (shownCount === 0) {
+        container.innerHTML = '<div class="p-8 text-center text-sm text-slate-500">No questions match this filter.</div>';
+      }
+    }
+
+    function retakeTest() {
+      appState.responses = appState.questions.map(() => ({ selected: null, status: 'not-visited' }));
+      appState.currentIndex = 0;
+      document.getElementById('inst-checkbox').checked = false;
+      document.getElementById('btn-begin-exam').disabled = true;
+      showScreen('screen-instructions');
+    }
+
+    function downloadResultJson() {
+      const report = {
+        examTitle: appState.config.title,
+        candidate: appState.config.candidate,
+        submittedAt: new Date().toISOString(),
+        timeTakenSeconds: appState.timeTakenSeconds,
+        markingScheme: { positive: appState.config.positiveMarks, negative: -appState.config.negativeMarks },
+        questions: appState.questions.map((q, i) => ({
+          id: q.id,
+          section: q.section,
+          question: q.question,
+          selectedOption: appState.responses[i].selected !== null ? q.options[appState.responses[i].selected] : null,
+          correctOption: q.options[q.answer],
+          status: appState.responses[i].status
+        }))
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ion_result_${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Result report downloaded!', 'success');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isAnswerCorrect(q, selected) {
+      if (q.type === 'nat') {
+        const sNum = parseFloat(selected);
+        const aNum = parseFloat(q.answer);
+        if (!isNaN(sNum) && !isNaN(aNum)) return Math.abs(sNum - aNum) < 1e-6;
+        return String(selected).trim().toLowerCase() === String(q.answer).trim().toLowerCase();
+      }
+      return selected === q.answer;
+    }
+
+    /* =========================================================================
+       10. DRAGGABLE TCS iON SCIENTIFIC VIRTUAL CALCULATOR
+       ========================================================================= */
+    const calcState = {
+      expr: '',
+      display: '0',
+      angleMode: 'DEG',
+      memory: 0,
+      hasMemory: false,
+      justEvaluated: false
+    };
+
+    function toggleCalculator() {
+      document.getElementById('ion-calculator').classList.toggle('hidden');
+    }
+
+    function setCalcAngleMode(mode) {
+      calcState.angleMode = mode;
+      document.getElementById('calc-mode-badge').textContent = mode;
+    }
+
+    function updateCalcUI() {
+      document.getElementById('calc-expr-line').textContent = calcState.expr;
+      document.getElementById('calc-result-line').textContent = calcState.display;
+      document.getElementById('calc-mem-badge').classList.toggle('hidden', !calcState.hasMemory);
+    }
+
+    function formatCalcNumber(num) {
+      if (!isFinite(num) || isNaN(num)) return 'Error';
+      if (Math.abs(num) < 1e-12) return '0';
+      const rounded = Number(num.toPrecision(10));
+      return String(rounded);
+    }
+
+    function safeEvalExpression(exprStr) {
+      if (!exprStr.trim()) return 0;
+      const sanitized = exprStr.replace(/\^/g, '**');
+      if (!/^[0-9+\-*/().eE\s]+$/.test(sanitized.replace(/\*\*/g, '^'))) {
+        throw new Error('Invalid Expression');
+      }
+      const fn = new Function('"use strict"; return (' + sanitized + ');');
+      const val = fn();
+      if (typeof val !== 'number' || !isFinite(val) || isNaN(val)) {
+        throw new Error('Math Error');
+      }
+      return val;
+    }
+
+    function calcInput(token) {
+      const isOp = ['+', '-', '*', '/', '^'].includes(token);
+      if (calcState.display === 'Error') {
+        calcState.expr = '';
+        calcState.display = '0';
+      }
+      if (calcState.justEvaluated) {
+        if (isOp) {
+          calcState.expr = calcState.display + token;
+        } else {
+          calcState.expr = token;
+        }
+        calcState.justEvaluated = false;
+      } else {
+        calcState.expr += token;
+      }
+      calcState.display = calcState.expr || '0';
+      updateCalcUI();
+    }
+
+    function calcConstant(name) {
+      const val = name === 'pi' ? Math.PI : Math.E;
+      calcInput(formatCalcNumber(val));
+    }
+
+    function calcClear() {
+      calcState.expr = '';
+      calcState.display = '0';
+      calcState.justEvaluated = false;
+      updateCalcUI();
+    }
+
+    function calcBackspace() {
+      if (calcState.justEvaluated || calcState.display === 'Error') {
+        calcClear();
+        return;
+      }
+      calcState.expr = calcState.expr.slice(0, -1);
+      calcState.display = calcState.expr || '0';
+      updateCalcUI();
+    }
+
+    function calcNegate() {
+      try {
+        const val = calcState.expr ? safeEvalExpression(calcState.expr) : parseFloat(calcState.display);
+        const res = formatCalcNumber(-val);
+        calcState.expr = res;
+        calcState.display = res;
+        calcState.justEvaluated = false;
+        updateCalcUI();
+      } catch {
+        calcState.display = 'Error';
+        updateCalcUI();
+      }
+    }
+
+    function calcEquals() {
+      try {
+        const val = safeEvalExpression(calcState.expr || calcState.display);
+        const formatted = formatCalcNumber(val);
+        calcState.display = formatted;
+        calcState.justEvaluated = true;
+        updateCalcUI();
+      } catch {
+        calcState.display = 'Error';
+        calcState.justEvaluated = true;
+        updateCalcUI();
+      }
+    }
+
+    function calcUnary(op) {
+      try {
+        const rawVal = calcState.expr ? safeEvalExpression(calcState.expr) : parseFloat(calcState.display);
+        const toRad = (d) => (calcState.angleMode === 'DEG' ? (d * Math.PI) / 180 : d);
+        const fromRad = (r) => (calcState.angleMode === 'DEG' ? (r * 180) / Math.PI : r);
+        let res;
+        switch (op) {
+          case 'sin': res = Math.sin(toRad(rawVal)); break;
+          case 'cos': res = Math.cos(toRad(rawVal)); break;
+          case 'tan': res = Math.tan(toRad(rawVal)); break;
+          case 'asin': res = fromRad(Math.asin(rawVal)); break;
+          case 'acos': res = fromRad(Math.acos(rawVal)); break;
+          case 'atan': res = fromRad(Math.atan(rawVal)); break;
+          case 'log': res = Math.log10(rawVal); break;
+          case 'ln': res = Math.log(rawVal); break;
+          case '10x': res = Math.pow(10, rawVal); break;
+          case 'ex': res = Math.exp(rawVal); break;
+          case 'sq': res = rawVal * rawVal; break;
+          case 'cb': res = rawVal * rawVal * rawVal; break;
+          case 'sqrt': res = Math.sqrt(rawVal); break;
+          case 'cbrt': res = Math.cbrt(rawVal); break;
+          case 'inv': res = 1 / rawVal; break;
+          case 'abs': res = Math.abs(rawVal); break;
+          case 'pct': res = rawVal / 100; break;
+          case 'fact':
+            if (rawVal < 0 || !Number.isInteger(rawVal) || rawVal > 170) throw new Error('Domain');
+            res = 1;
+            for (let i = 2; i <= rawVal; i++) res *= i;
+            break;
+          default: res = rawVal;
+        }
+        const formatted = formatCalcNumber(res);
+        calcState.expr = `${op}(${formatCalcNumber(rawVal)})`;
+        calcState.display = formatted;
+        calcState.justEvaluated = true;
+        updateCalcUI();
+      } catch {
+        calcState.display = 'Error';
+        calcState.justEvaluated = true;
+        updateCalcUI();
+      }
+    }
+
+    function calcMemory(action) {
+      let current = 0;
+      try {
+        current = safeEvalExpression(calcState.justEvaluated ? calcState.display : (calcState.expr || calcState.display));
+      } catch {
+        current = 0;
+      }
+      if (action === 'MC') {
+        calcState.memory = 0;
+        calcState.hasMemory = false;
+      } else if (action === 'MR') {
+        const valStr = formatCalcNumber(calcState.memory);
+        calcState.expr = valStr;
+        calcState.display = valStr;
+        calcState.justEvaluated = true;
+      } else if (action === 'MS') {
+        calcState.memory = current;
+        calcState.hasMemory = true;
+      } else if (action === 'M+') {
+        calcState.memory += current;
+        calcState.hasMemory = true;
+      } else if (action === 'M-') {
+        calcState.memory -= current;
+        calcState.hasMemory = true;
+      }
+      updateCalcUI();
+    }
+
+    // Mouse & Touch Dragging for Scientific Calculator
+    (function initCalculatorDrag() {
+      const calcEl = document.getElementById('ion-calculator');
+      const handle = document.getElementById('calc-drag-handle');
+      let dragging = false, offsetX = 0, offsetY = 0;
+
+      const startDrag = (clientX, clientY) => {
+        const rect = calcEl.getBoundingClientRect();
+        dragging = true;
+        offsetX = clientX - rect.left;
+        offsetY = clientY - rect.top;
+        calcEl.style.right = 'auto';
+        calcEl.style.left = rect.left + 'px';
+        calcEl.style.top = rect.top + 'px';
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        const maxX = window.innerWidth - calcEl.offsetWidth;
+        const maxY = window.innerHeight - calcEl.offsetHeight;
+        const nextX = Math.max(0, Math.min(maxX, clientX - offsetX));
+        const nextY = Math.max(0, Math.min(maxY, clientY - offsetY));
+        calcEl.style.left = nextX + 'px';
+        calcEl.style.top = nextY + 'px';
+      };
+
+      handle.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        startDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => (dragging = false));
+
+      handle.addEventListener('touchstart', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        const t = e.touches[0];
+        startDrag(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', () => (dragging = false));
+    })();
+  </script>
+</body>
+</html>
